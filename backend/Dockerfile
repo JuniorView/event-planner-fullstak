@@ -17,4 +17,4 @@ COPY . .
 EXPOSE 5000
 
 # 6. Startbefehl
-CMD ["npm", "run", "dev"]
+CMD ["npm", "run", "start"]
