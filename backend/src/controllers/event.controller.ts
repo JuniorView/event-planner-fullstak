@@ -1,5 +1,8 @@
 import EventModel from "../models/event.model"
 import {Request, Response} from "express"
+import {TagModel} from "../models/tag.model";
+import {ParticipantModel} from "../models/participant.model";
+
 // GET / events holt alle events aus der datenbank
 
 export async function getAllEvents (req : Request ,res: Response){
@@ -77,3 +80,135 @@ export async function deleteEvent(req: Request, res: Response) {
     }
 }
 
+// Event einen Tag hinzufügen
+export async function addTagtoEvent (req : Request, res: Response){
+    try{
+        const {eventId,tagId} = req.params;
+
+        const event = await EventModel.findById(eventId);
+        const tag = await TagModel.findById(tagId);
+
+        if (!event || !tag) {
+            return res.status(404).json({message:"No event or tag with id " });
+        }
+
+        //Nur hinzufügen , wenn noch nicht vorhanden
+        if(!event.tags.includes(tag._id)) event.tags.push(tag._id);
+        if(!tag.relatedEvents.includes(event._id)) tag.relatedEvents.push(event._id);
+        await event.save();
+        await tag.save();
+
+        res.status(200).json({event,tag});
+    }catch (error){
+        res.status(500).json({message:"Error adding tag to event", error});
+    }
+}
+
+// Tag von Event entfernen
+export async function removeTagFromEvent(req: Request, res: Response) {
+    try {
+        const { eventId, tagId } = req.params;
+
+        const event = await EventModel.findById(eventId);
+        const tag = await TagModel.findById(tagId);
+
+        if (!event || !tag) return res.status(404).json({ message: "Event or Tag not found" });
+
+        event.tags = event.tags.filter(id => id.toString() !== tagId); //// Das Ergebnis ist ein neues Array, das alle IDs enthält, die nicht mit der tag übereinstimmen
+        tag.relatedEvents = tag.relatedEvents.filter(id => id.toString() !== eventId);
+
+        await event.save();
+        await tag.save();
+
+        res.status(200).json({ event, tag });
+    } catch (error) {
+        res.status(500).json({ message: "Error removing tag from event", error });
+    }
+}
+
+
+
+// 🟢 Teilnehmer zu Event hinzufügen (über URL-Parameter)
+export async function addParticipantToEvent(req: Request, res: Response) {
+    const { eventId, participantId } = req.params;
+
+    try {
+        const event = await EventModel.findById(eventId);
+        const participant = await ParticipantModel.findById(participantId);
+
+        if (!event || !participant) {
+            return res.status(404).json({ message: "Event oder Teilnehmer nicht gefunden" });
+        }
+
+        // Verknüpfung prüfen und hinzufügen
+        if (!event.participants.includes(participant._id)) {
+            event.participants.push(participant._id);
+            await event.save();
+        }
+
+        if (!participant.events.includes(event._id)) {
+            participant.events.push(event._id);
+            await participant.save();
+        }
+
+        res.status(200).json({ message: "Teilnehmer hinzugefügt", event });
+    } catch (err) {
+        res.status(500).json({ message: "Fehler beim Hinzufügen des Teilnehmers", err });
+    }
+}
+
+//  Teilnehmer aus Event entfernen (über URL-Parameter)
+export async function removeParticipantFromEvent(req: Request, res: Response) {
+    const { eventId, participantId } = req.params;
+
+    try {
+        const event = await EventModel.findById(eventId);
+        const participant = await ParticipantModel.findById(participantId);
+
+        if (!event || !participant) {
+            return res.status(404).json({ message: "Event oder Teilnehmer nicht gefunden" });
+        }
+
+        // Entfernen der Beziehung auf beiden Seiten
+        event.participants = event.participants.filter(
+            (p) => p.toString() !== participantId
+        );
+        participant.events = participant.events.filter(
+            (e) => e.toString() !== eventId
+        );
+
+        await event.save();
+        await participant.save();
+
+        res.status(200).json({ message: "Teilnehmer entfernt", event });
+    } catch (err) {
+        res.status(500).json({ message: "Fehler beim Entfernen des Teilnehmers", err });
+    }
+}
+
+export async function getParticipantsOfEvent(req: Request, res: Response) {
+
+    try {
+        const { id: eventId } = req.params;
+        const event = await EventModel.findById(eventId).populate("tags participants");
+        console.log("Gefundenes Event:", event);
+
+        if (!event) {
+            return res.status(404).json({ message: "Event nicht gefunden" });
+        }
+
+        if (!event.participants || event.participants.length === 0) {
+            return res.status(200).json({ message: "Keine Teilnehmer vorhanden", participants: [] });
+        }
+
+        res.status(200).json({
+            event: {
+                id: event._id,
+                title: event.title,
+            },
+            participants: event.participants,
+        });
+    } catch (error) {
+        res.status(500).json({ message: "Fehler beim Abrufen der Teilnehmer", error });
+    }
+}

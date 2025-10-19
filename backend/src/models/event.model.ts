@@ -1,6 +1,11 @@
 import mongoose, {Schema, Document, Types} from "mongoose";
 /* typescript interface define the structure of an object */
 
+/*
+    ich verwende ein interface beim modellieren meiner Mongoose-modelle ,um eine klare Trennung
+    zwischen Typdefintion und Datenbankstruktur zu erreichen. Das erhöht die Typsicherheit
+    verbessert die Wiederverwendbarkeit ,sowie das Testen der Anwendung
+*/
 export interface IEvent {
     title: string;
     description: string;
