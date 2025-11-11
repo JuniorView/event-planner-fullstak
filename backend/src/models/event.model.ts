@@ -33,6 +33,7 @@ const EventSchema: Schema<IEvent> = new Schema(
         },
         location: {
             type: String,
+            required:true,
             trim: true,
             maxlength: 200,
 

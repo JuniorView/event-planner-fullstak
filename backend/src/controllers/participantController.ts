@@ -37,9 +37,11 @@ export async function createParticipant(req: Request, res: Response) {
 // 🟢 Teilnehmer aktualisieren
 export async function updateParticipant(req: Request, res: Response) {
     try {
+        const {id} = req.params;
+        const {name , email} = req.body;
         const updated = await ParticipantModel.findByIdAndUpdate(
-            req.params.id,
-            req.body,
+            id,
+            {name , email},
             { new: true }
         );
         if (!updated)

@@ -1,0 +1,166 @@
+/* Globale Variablen (für Kohärenz) */
+:root {
+    --primary-color: #3b82f6; /* Blau */
+    --secondary-color: #10b981; /* Grün */
+    --delete-color: #ef4444; /* Rot für Löschen */
+    --background-light: #f9fafb;
+    --border-color: #e5e7eb;
+    --text-color: #1f2937;
+    --shadow-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Container */
+.tag-list-container {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 1rem;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Header-Bereich (Kohärent) */
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.list-header h1 {
+    color: var(--text-color);
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+
+/* Primär-Button-Stil (für "+ Neuer Tag") */
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    font-weight: 600;
+    border: none;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+    box-shadow: 0 4px 6px -1px var(--shadow-color);
+}
+
+.btn-primary:hover {
+    background-color: #2563eb;
+    transform: translateY(-1px);
+}
+
+/* Tag-Liste */
+.tag-list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* Einzelnes Listenelement */
+.tag-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px var(--shadow-color);
+}
+
+/* Tag Farb-Vorschau */
+.tag-color-preview {
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px; /* Pillen-Form */
+    flex-shrink: 0; /* Verhindert das Schrumpfen */
+    min-width: 100px; /* Mindestbreite */
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+
+/* Aktionen (Buttons/Links) */
+.tag-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+/* Link-Buttons (Bearbeiten, Events anzeigen) */
+.btn-link {
+    text-decoration: none;
+    color: var(--secondary-color); /* Grün */
+    font-weight: 500;
+    padding: 0.5rem 0.75rem;
+    transition: background-color 0.2s ease;
+    border-radius: 0.3rem;
+}
+
+.btn-link:hover {
+    background-color: #ecfdf5; /* Sehr helles Grün */
+}
+
+/* Lösch-Button */
+.btn-delete {
+    background-color: var(--delete-color); /* Rot */
+    color: white;
+    padding: 0.5rem 0.75rem;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+.btn-delete:hover {
+    background-color: #dc2626;
+}
+
+/* Nachrichten (Laden, Fehler, keine Tags) - Kohärent */
+.loading-message,
+.error-message,
+.no-events-message {
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    text-align: center;
+    font-size: 1.1rem;
+    margin-top: 2rem;
+    /* ... (Farben wie in EventList.css) ... */
+}
+
+
+/* --- Media Queries für Responsivität --- */
+
+@media (max-width: 600px) {
+    .list-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .tag-list-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        width: 100%;
+    }
+
+    .tag-color-preview {
+        width: 100%;
+    }
+
+    .tag-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .btn-link, .btn-delete {
+        flex: 1;
+        text-align: center;
+    }
+}

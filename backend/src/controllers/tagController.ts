@@ -43,6 +43,17 @@ export async function updateTag (req : Request ,res: Response){
     }
 }
 
+export async function getTagById(req: Request, res: Response) {
+    try {
+        const tag = await TagModel.findById(req.params.id).populate("relatedEvents");
+        if (!tag)
+            return res.status(404).json({ message: "Tag nicht gefunden" });
+        res.status(200).json(tag);
+    } catch (err) {
+        res.status(500).json({ message: "Fehler beim Abrufen des Tags", err });
+    }
+}
+
 // Tag nach ID löschen
 export async function deleteTag(req: Request, res: Response) {
     try {

@@ -1,0 +1,173 @@
+/* Globale Variablen (für Kohärenz) */
+:root {
+    --primary-color: #3b82f6; /* Blau */
+    --secondary-color: #10b981; /* Grün */
+    --background-light: #f9fafb;
+    --border-color: #e5e7eb;
+    --text-color: #1f2937;
+    --shadow-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Haupt-Container */
+.tag-detail-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 10px 25px -5px var(--shadow-color);
+    border: 1px solid var(--border-color);
+    font-family: 'Inter', sans-serif;
+}
+
+/* Header und Aktionen (Konsistent mit EventDetail/ParticipantDetail) */
+.detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+/* Spezieller Stil für den farbigen Tag-Titel */
+.tag-display-title {
+    font-size: 2rem;
+    font-weight: 700;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    display: inline-block;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.detail-actions {
+    display: flex;
+    gap: 0.75rem;
+}
+
+/* Primär-Button-Stil (Bearbeiten) */
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 0.75rem 1.25rem;
+    border: none;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+    box-shadow: 0 2px 4px var(--shadow-color);
+}
+
+.btn-primary:hover {
+    background-color: #2563eb;
+    transform: translateY(-1px);
+}
+
+/* Event-Liste im Detail (Konsistent mit ParticipantDetail) */
+.detail-section {
+    margin-top: 2rem;
+    padding-top: 1rem;
+}
+
+.detail-section h3 {
+    color: var(--text-color);
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.event-list-detail {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.event-list-item-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    transition: background-color 0.2s;
+}
+
+.event-list-item-detail:hover {
+    background-color: var(--background-light);
+}
+
+.event-title-link {
+    text-decoration: none;
+    color: var(--text-color);
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.event-title-link:hover {
+    color: var(--primary-color);
+    text-decoration: underline;
+}
+
+.event-date-status {
+    font-size: 0.95rem;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.list-empty {
+    color: #6b7280;
+    font-style: italic;
+    padding: 1rem;
+}
+
+/* Zurück-Link */
+.back-link {
+    display: inline-block;
+    margin-top: 2rem;
+    color: var(--secondary-color);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+}
+
+.back-link:hover {
+    background-color: #ecfdf5;
+    text-decoration: none;
+}
+
+/* Nachrichten (Laden, Fehler) */
+.loading-message, .error-message {
+    /* Konsistente Stile */
+}
+
+
+/* Media Queries */
+@media (max-width: 600px) {
+    .tag-detail-container {
+        margin: 1rem;
+        padding: 1rem;
+    }
+
+    .detail-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .event-list-item-detail {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .tag-display-title {
+        width: 100%;
+        text-align: center;
+    }
+}

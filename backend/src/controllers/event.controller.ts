@@ -191,7 +191,7 @@ export async function getParticipantsOfEvent(req: Request, res: Response) {
     try {
         const { id: eventId } = req.params;
         const event = await EventModel.findById(eventId).populate("tags participants");
-        console.log("Gefundenes Event:", event);
+        //console.log("Gefundenes Event:", event);
 
         if (!event) {
             return res.status(404).json({ message: "Event nicht gefunden" });

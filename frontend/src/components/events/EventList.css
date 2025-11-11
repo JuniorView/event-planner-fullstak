@@ -1,0 +1,231 @@
+/* Globale Variablen für Konsistenz */
+:root {
+    --primary-color: #3b82f6; /* Blau */
+    --secondary-color: #10b981; /* Grün */
+    --background-light: #f9fafb;
+    --border-color: #e5e7eb;
+    --text-color: #1f2937;
+    --shadow-color: rgba(0, 0, 0, 0.05);
+}
+
+/* Container */
+.event-list-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 1rem;
+    font-family: 'Inter', sans-serif;
+}
+
+/* Header-Bereich */
+.event-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.event-header h1 {
+    color: var(--text-color);
+    font-size: 2.2rem;
+    font-weight: 700;
+}
+
+/* Primär-Button-Stil (für "+ Neues Event") */
+.btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+    box-shadow: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
+}
+
+.btn-primary:hover {
+    background-color: #2563eb;
+    transform: translateY(-1px);
+}
+
+/* Filter-Sektion */
+.event-filters {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+    padding: 1rem;
+    background-color: var(--background-light);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px 0 var(--shadow-color), 0 1px 2px -1px var(--shadow-color);
+    flex-wrap: wrap; /* Wichtig für Responsivität */
+}
+
+/* Filter-Input und Select */
+.event-filter-input,
+.event-filter-select {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    flex-grow: 1; /* Erlaubt es, den verfügbaren Platz auszunutzen */
+    min-width: 150px; /* Mindestbreite für bessere Lesbarkeit */
+    font-size: 1rem;
+    color: var(--text-color);
+}
+
+.event-filter-input:focus,
+.event-filter-select:focus {
+    border-color: var(--primary-color);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+}
+
+/* Filter Reset Button */
+.event-filter-reset {
+    background-color: #ef4444; /* Rot für "Reset" */
+    color: white;
+    padding: 0.75rem 1rem;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+.event-filter-reset:hover {
+    background-color: #dc2626;
+}
+
+/* Event Liste */
+.event-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); /* Responsives Raster */
+    gap: 1.5rem;
+}
+
+/* Einzelnes Event Listenelement (Karte) */
+.event-list-item {
+    background: white;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    box-shadow: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -4px var(--shadow-color);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid var(--border-color);
+}
+
+.event-list-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 25px -5px var(--shadow-color), 0 8px 10px -6px var(--shadow-color);
+}
+
+.event-title-link {
+    text-decoration: none;
+    color: var(--primary-color);
+    font-size: 1.25rem;
+    font-weight: 700;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.event-title-link:hover {
+    text-decoration: underline;
+}
+
+/* Ort und Datum */
+.event-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: #6b7280;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px dashed var(--border-color);
+}
+
+.event-location, .event-date {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+/* Tags */
+.event-tags {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.event-tag {
+    background-color: #d1fae5; /* Helles Grün */
+    color: #065f46; /* Dunkelgrün */
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px; /* Pill-Form */
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* Nachrichten (Laden, Fehler, keine Events) */
+.loading-message,
+.error-message,
+.no-events-message {
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    text-align: center;
+    font-size: 1.1rem;
+    margin-top: 2rem;
+}
+
+.loading-message {
+    background-color: #f0f9ff;
+    color: var(--primary-color);
+}
+
+.error-message {
+    background-color: #fee2e2;
+    color: #dc2626;
+    border: 2px solid #f87171;
+}
+
+.no-events-message {
+    background-color: #f3f4f6;
+    color: #6b7280;
+}
+
+
+/* --- Media Queries für Responsivität --- */
+
+/* Kleinere Bildschirme (z.B. Handys) */
+@media (max-width: 768px) {
+    .event-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .event-header h1 {
+        margin-bottom: 1rem;
+        font-size: 1.8rem;
+    }
+
+    .event-list-container {
+        margin: 1rem;
+        padding: 0;
+    }
+
+    /* Filter nebeneinander stapeln, wenn der Platz knapp wird */
+    .event-filters {
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem;
+    }
+
+    .event-filter-input,
+    .event-filter-select,
+    .event-filter-reset {
+        width: 100%; /* Volle Breite auf Mobilgeräten */
+        min-width: unset;
+    }
+}
