@@ -2,6 +2,7 @@
 :root {
     --primary-color: #3b82f6; /* Blau */
     --secondary-color: #10b981; /* Grün */
+    --delete-color: #fa0000;
     --background-light: #f9fafb;
     --border-color: #e5e7eb;
     --text-color: #1f2937;
@@ -56,6 +57,23 @@
 
 .btn-primary:hover {
     background-color: #2563eb;
+    transform: translateY(-1px);
+}
+
+.btn-delete {
+    background-color: var(--delete-color);
+    color: white;
+    padding: 0.75rem 1.25rem;
+    border: none;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+    box-shadow: 0 2px 4px var(--shadow-color);
+}
+
+.btn-delete:hover {
+    background-color: #ff0000;
     transform: translateY(-1px);
 }
 
@@ -254,6 +272,13 @@
     font-style: italic;
 }
 
+.weather-box {
+    background-color: #eef4ff;
+    border: 1px solid #c7dafe;
+    padding: 0.5rem;
+    border-radius: 4px;
+    margin-top: 1rem;
+}
 
 /* Media Queries */
 @media (max-width: 768px) {

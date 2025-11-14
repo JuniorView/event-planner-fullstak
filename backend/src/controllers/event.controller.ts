@@ -2,6 +2,7 @@ import EventModel from "../models/event.model"
 import {Request, Response} from "express"
 import {TagModel} from "../models/tag.model";
 import {ParticipantModel} from "../models/participant.model";
+import {validateDate,validateTitle,validateLocation,validateImage} from "../middleware/checkInputs";
 
 // GET / events holt alle events aus der datenbank
 
@@ -33,36 +34,86 @@ export async function getEventById (req : Request ,res: Response){
 
 // POST /events erstellt neues event
 
-export async function createEvent (req : Request ,res: Response){
-    try{
-        const newEvent = new EventModel(req.body);
-        const savedEvent = await newEvent.save();
-        res.status(200).json(savedEvent);
-    }
-    catch(err){
-        res.status(500).json({message: "error creating event", err});
-    }
+// POST /events creates a new event
+export async function createEvent (req: Request, res: Response) {
+    try {
+        // 1. Validate and sanitize incoming data
+        const validatedData = {
+            title: validateTitle(req.body.title),
+            date: validateDate(req.body.date),
+            location: validateLocation(req.body.location),
+            image: validateImage(req.body.image),
+            // Add other fields here as needed, using their respective validation functions
+        };
 
+        // 2. Create the event using the validated and sanitized data
+        const newEvent = new EventModel(validatedData);
+        const savedEvent = await newEvent.save();
+
+        res.status(200).json(savedEvent);
+    } catch (error: any) {
+        // Catch validation errors thrown by checkInput functions
+        if (error instanceof Error && (error.message.includes('required field') ||
+            error.message.includes('exceed') ||
+            error.message.includes('Invalid') ||
+            error.message.includes('format'))) {
+            return res.status(400).json({ message: error.message });
+        }
+        // Catch server or database errors
+        res.status(500).json({ message: "Error creating event", error });
+    }
 }
 
-// PUT /events aktualisiert ein bestehendes Event
-export async function updateEvent (req : Request ,res: Response){
-    try{
-        const {id} = req.params;
-        const updateEvent = await EventModel.findByIdAndUpdate(id, req.body,{
-            new:true,
-            runValidators: true,
-        });
+// PUT /events/:id updates an existing event
+export async function updateEvent (req: Request, res: Response) {
+    try {
+        const { id } = req.params;
 
-        if (!updateEvent) {
-            return res.status(404).json({message: "Event not found"});
+        // 1. Validate and sanitize incoming data
+        // We only validate fields that are present in the request body (req.body)
+        const validatedUpdate: Record<string, any> = {};
+
+        if (req.body.title !== undefined) {
+            validatedUpdate.title = validateTitle(req.body.title);
         }
-        res.status(200).json(updateEvent);
-    }
-    catch(err){
-        res.status(500).json({message: "error updating event", err});
-    }
+        if (req.body.date !== undefined) {
+            // Note: If date validation returns a Date object, Mongoose will handle it
+            validatedUpdate.date = validateDate(req.body.date);
+        }
+        if (req.body.location !== undefined) {
+            validatedUpdate.location = validateLocation(req.body.location);
+        }
+        if (req.body.image !== undefined) {
+            validatedUpdate.image = validateImage(req.body.image);
+        }
+        // Add other fields here...
 
+        // 2. Update the event with the validated and sanitized data
+        const updatedEvent = await EventModel.findByIdAndUpdate(
+            id,
+            validatedUpdate, // Use the validated data here
+            {
+                new: true,
+                runValidators: true, // You may still want Mongoose validators running for additional checks
+            }
+        );
+
+        if (!updatedEvent) {
+            return res.status(404).json({ message: "Event not found" });
+        }
+
+        res.status(200).json(updatedEvent);
+    } catch (error: any) {
+        // Catch validation errors thrown by checkInput functions
+        if (error instanceof Error && (error.message.includes('required field') ||
+                                        error.message.includes('exceed') ||
+                                        error.message.includes('Invalid') ||
+                                        error.message.includes('format'))) {
+            return res.status(400).json({ message: error.message });
+        }
+        // Catch server or database errors
+        res.status(500).json({ message: "Error updating event", error });
+    }
 }
 
 export async function deleteEvent(req: Request, res: Response) {

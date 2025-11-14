@@ -54,11 +54,11 @@ export default function EventForm() {
                 date: isoDate,
             });
         });
-    }, [id]); // 'reset' wird hinzugefügt, da es von useForm stammt
+    }, [id]);
 
     // Lade-Anzeige, solange die Daten im Bearbeitungsmodus noch nicht geladen sind
     if (id && initialData === undefined) {
-        return <p className="loading-message">Lade Event-Daten…</p>;
+        return <p className="loading-message">Loading  Event-Data…</p>;
     }
 
     async function onSubmit(data: FormValues) {
@@ -79,22 +79,22 @@ export default function EventForm() {
             navigate("/events"); // Zurück zur Event-Liste
         } catch (e: any) {
             // Verbesserte Fehlerbehandlung
-            const errorMessage = e?.response?.data?.message ?? "Ein unerwarteter Fehler ist beim Speichern aufgetreten.";
+            const errorMessage = e?.response?.data?.message ?? "Unexpected error occurred while saving event.";
             alert(errorMessage);
         }
     }
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="event-form">
-            <h2>{id ? "✏️ Event bearbeiten" : "✨ Neues Event erstellen"}</h2>
+            <h2>{id ? "✏️ Edit Event " : "✨ Create new Event"}</h2>
 
             <div className="form-group">
-                <label htmlFor="title">Titel*</label>
+                <label htmlFor="title">Title*</label>
                 <input
                     id="title"
                     type="text"
-                    {...register("title", { required: "Titel ist erfordelich"})}
-                    placeholder="Name der Veranstaltung"
+                    {...register("title", { required: "Title is required"})}
+                    placeholder="Event's Name"
                 />
                 {errors.title && (
                     <span style={{ color: "red", fontSize: "0.9rem" }}>{errors.title.message}</span>
@@ -103,23 +103,23 @@ export default function EventForm() {
             </div>
 
             <div className="form-group">
-                <label htmlFor="description">Beschreibung</label>
+                <label htmlFor="description">Description</label>
                 <textarea
                     id="description"
                     {...register("description")}
                     rows={4}
-                    placeholder="Kurze Beschreibung des Events"
+                    placeholder="small description of the  Event"
                 />
             </div>
 
             <div className="form-group">
-                <label htmlFor="location">Ort*</label>
+                <label htmlFor="location">Location*</label>
                 <input
                     id="location"
                     type="text"
-                    {...register("location",{ required:true,
-                        pattern: { value: /^[\p{L}\d\s.'-]+ \d{1,4}, \d{5} [\p{L}\s.'-]+$/u,message: "Ungültige Adresse"}})}
-                    placeholder="Straße 12, 12345 Stadt"
+                    {...register("location",{ required:"Location is required",
+                        pattern: { value: /^[\p{L}\d\s.'-]+ \d{1,4}, \d{5} [\p{L}\s.'-]+$/u,message: "invalid Adresse"}})}
+                    placeholder="Street 12, 12345 City"
                 />
                 {errors.location && (
                     <span style={{ color: "red", fontSize: "0.9rem" }}>{errors.location.message}</span>
@@ -127,11 +127,11 @@ export default function EventForm() {
             </div>
 
             <div className="form-group">
-                <label htmlFor="date">Datum*</label>
+                <label htmlFor="date">Date*</label>
                 <input
                     id="date"
-                    type="date"
-                    {...register("date", { required: "Date ist erfordelich" })}
+                    type="datetime-local"
+                    {...register("date", { required: "Date is required" })}
                 />
                 {errors.date && (
                     <span style={{ color: "red", fontSize: "0.9rem" }}>{errors.date.message}</span>
@@ -139,7 +139,7 @@ export default function EventForm() {
             </div>
 
             <div className="form-group">
-                <label htmlFor="image">Bild-URL</label>
+                <label htmlFor="image">Image-URL</label>
                 <input
                     id="image"
                     type="url"
@@ -153,10 +153,10 @@ export default function EventForm() {
 
             <div className="form-actions">
                 <button type="submit" className="btn-primary">
-                    {id ? "Event aktualisieren" : "Event erstellen"}
+                    {id ? "Update Event" : "Create Event "}
                 </button>
                 <button type="button" onClick={() => navigate("/events")} className="btn-secondary">
-                    Abbrechen
+                    Cancel
                 </button>
             </div>
         </form>

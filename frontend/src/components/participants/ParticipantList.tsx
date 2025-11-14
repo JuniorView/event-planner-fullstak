@@ -18,31 +18,31 @@ export default function ParticipantList() {
     }, [location.state]); // Daten neu laden, wenn wir von einer anderen Seite hierher navigieren
 
     async function onDelete(id: string) {
-        if (!confirm("Diesen Teilnehmer wirklich löschen?")) return;
+        if (!confirm("Are you sure you want to delete this participant?")) return;
 
         try {
             await api.delete(`/participants/${id}`);
             // Entferne den Teilnehmer aus dem State
             setParticipants(participants.filter(p => p._id !== id));
         } catch (e: any) {
-            alert(e?.response?.data?.message ?? "Fehler beim Löschen des Teilnehmers.");
+            alert(e?.response?.data?.message ?? "Error deleting the participant.");
         }
     }
 
-    if (loading) return <p className="loading-message">Lade Teilnehmer*innen…</p>;
+    if (loading) return <p className="loading-message">Loading participants…</p>;
     if (error) return <p className="error-message">{error}</p>;
 
     return (
         <div className="participant-list-container">
             <div className="list-header">
-                <h1>👤 Alle Teilnehmer*innen</h1>
+                <h1>👤 All Participants</h1>
                 <Link to="/participants/new" className="btn-primary">
-                    + Neue*r Teilnehmer*in
+                    + New Participant
                 </Link>
             </div>
 
             {participants.length === 0 ? (
-                <p className="no-events-message">Noch keine Teilnehmer*innen vorhanden.</p>
+                <p className="no-events-message">No participants available yet</p>
             ) : (
                 <ul className="participant-list">
                     {participants.map(p => (
@@ -55,10 +55,10 @@ export default function ParticipantList() {
                                     Details
                                 </Link>
                                 <Link to={`/participants/edit/${p._id}`} className="btn-link">
-                                    Bearbeiten
+                                    Edit
                                 </Link>
                                 <button onClick={() => onDelete(p._id)} className="btn-delete">
-                                    Löschen
+                                    Delete
                                 </button>
                             </div>
                         </li>

@@ -7,3 +7,10 @@ export const api = axios.create({
     },
     timeout: 10000,
 });
+
+export async function getWeather(location :string,date:string){
+    const res = await api.get("/weather",{
+        params: {location,date},
+    })
+    return res.data; // {description , temp , dateTime}
+}

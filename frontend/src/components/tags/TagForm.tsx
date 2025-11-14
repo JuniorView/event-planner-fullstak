@@ -64,14 +64,14 @@ export default function TagForm() {
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="tag-form">
-            <h2>{id ? "✏️ Tag bearbeiten" : "✨ Neuen Tag erstellen"}</h2>
+            <h2>{id ? "✏️ Edit Tag " : "✨ Create new Tag"}</h2>
 
             <div className="form-group">
                 <label htmlFor="name">Name*</label>
                 <input
                     id="name"
                     type="text"
-                    {...register("name", { required: true })}
+                    {...register("name", { required: "Name is required" })}
                     placeholder="z.B. Sport, Musik, Outdoor"
                 />
                 {errors.name && (
@@ -85,6 +85,7 @@ export default function TagForm() {
                     {/* Input vom Typ "color" für die Farbauswahl */}
                     <input
                         type="color"
+                        title="choose a color and copy the HEX-Code"
                         {...register("color", { required: true })}
                         className="color-input-picker"
                     />
@@ -92,7 +93,7 @@ export default function TagForm() {
                     <input
                         id="color"
                         type="text"
-                        {...register("color", { required: true })}
+                        {...register("color", { required: "Color is required" })}
                         placeholder="#ff9900 oder red"
                         className="color-input-text"
                     />
@@ -104,10 +105,10 @@ export default function TagForm() {
 
             <div className="form-actions">
                 <button type="submit" className="btn-primary">
-                    {id ? "Aktualisieren" : "Erstellen"}
+                    {id ? "Edit" : "Create"}
                 </button>
                 <button type="button" onClick={() => navigate("/tags")} className="btn-secondary">
-                    Abbrechen
+                    Cancel
                 </button>
             </div>
         </form>

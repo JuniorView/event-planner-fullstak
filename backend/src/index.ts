@@ -7,7 +7,7 @@ import participantRoutes from "./routes/participantRoutes";
 /* import eventsRoutes from "./routes/events.routes";
 import tagRoutes from "./routes/tagRoutes";
 import participantRoutes from "./routes/participantRoutes";*/
-
+import weatherRoute from "./routes/weatherRoute";
 const app = express();
 const PORT = process.env.PORT || 5000;
 const  MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27018/eventapp";
@@ -18,7 +18,7 @@ app.use( express.json());
 app.use("/events", eventsRoutes);
 app.use("/tags", tagRoutes);
 app.use("/participants", participantRoutes);
-
+app.use("/weather", weatherRoute)
 app.get("/", (req, res) => {
     res.send("Backend is running ouhou ! ");
 })

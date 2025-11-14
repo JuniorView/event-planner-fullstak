@@ -1,5 +1,7 @@
 import {Request, Response} from 'express';
 import {TagModel} from "../models/tag.model";
+import {validateTagName, validateTagColor} from "../middleware/checkInputs";
+
 // Alle Tags Holen
 export async function getAllTags(req: Request, res: Response) {
     try {
@@ -12,34 +14,68 @@ export async function getAllTags(req: Request, res: Response) {
 }
 
 //  Tag erstellen
-export async function createTag(req : Request ,res: Response){
-    try{
-        const { name , color } = req.body;
-        const newTag = new TagModel({name, color,relatedEvents:[]});
+export async function createTag(req: Request, res: Response) {
+    try {
+        // 1. Validate and sanitize incoming data
+        const validatedData = {
+            name: validateTagName(req.body.name),
+            color: validateTagColor(req.body.color),
+            relatedEvents: [], // Set default value
+        };
+
+        // 2. Create the tag using the validated and sanitized data
+        const newTag = new TagModel(validatedData);
         const savedTag = await newTag.save();
+
         res.status(201).json(savedTag);
-    }catch (error){
-        res.status(500).json({message:"Error creating tag",error});
+    } catch (error: any) {
+        // Catch validation errors (400 Bad Request)
+        if (error.message.includes('required') || error.message.includes('exceed') || error.message.includes('hexadecimal')) {
+            return res.status(400).json({ message: error.message });
+        }
+        // Catch server or database errors (500 Internal Server Error)
+        res.status(500).json({ message: "Error creating tag", error });
     }
 }
 
-// Tag aktualisieren
-export async function updateTag (req : Request ,res: Response){
+// PUT /tags/:id updates an existing tag
+export async function updateTag(req: Request, res: Response) {
     try {
-        const {id} = req.params;
-        const {name , color} = req.body;
+        const { id } = req.params;
 
+        // 1. Validate and sanitize incoming data for partial update
+        const validatedUpdate: Record<string, any> = {};
+
+        if (req.body.name !== undefined) {
+            validatedUpdate.name = validateTagName(req.body.name);
+        }
+        if (req.body.color !== undefined) {
+            validatedUpdate.color = validateTagColor(req.body.color);
+        }
+
+        // Ensure at least one field is being updated
+        if (Object.keys(validatedUpdate).length === 0) {
+            return res.status(400).json({ message: "No fields provided for update." });
+        }
+
+        // 2. Update the tag with the validated and sanitized data
         const updatedTag = await TagModel.findByIdAndUpdate(
             id,
-            {name,color},
-            {new: true} // gibt das aktualisierte Dokument zurück
+            validatedUpdate, // Use the validated data here
+            { new: true } // returns the updated document
         );
+
         if (!updatedTag) {
-            return res.status(404).json({message:"Tag not found"});
+            return res.status(404).json({ message: "Tag not found" });
         }
         res.status(200).json(updatedTag);
-    }catch (error){
-        res.status(500).json({message:"Error updating tag",error});
+    } catch (error: any) {
+        // Catch validation errors (400 Bad Request)
+        if (error.message.includes('required') || error.message.includes('exceed') || error.message.includes('hexadecimal')) {
+            return res.status(400).json({ message: error.message });
+        }
+        // Catch server or database errors (500 Internal Server Error)
+        res.status(500).json({ message: "Error updating tag", error });
     }
 }
 
