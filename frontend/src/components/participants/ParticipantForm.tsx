@@ -69,10 +69,7 @@ export default function ParticipantForm() {
                     id="name"
                     type="text"
                     {...register("name", { required: "Name is required",
-                        pattern: {
-                            value: /^[A-ZÄÖÜa-zäöüß]+ [A-ZÄÖÜa-zäöüß]+$/,
-                            message: "Please enter first and last name separated by a space",
-                        },})}
+                        })}
                     placeholder="First and Last Name (Max Musterman)"
                 />
                 {errors.name && (
