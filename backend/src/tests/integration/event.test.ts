@@ -30,11 +30,25 @@ describe("Integration Tests: Event API", () => {
                 title: "Integration Test Event",
                 description: "Testing",
                 date: "2025-10-19",
-                location: "Campus",
+                location: "Musterstraße 1, 12345 Stadt",
             });
 
         expect(res.status).toBe(200);
         expect(res.body.title).toBe("Integration Test Event");
+    });
+    // NEUER NEGATIV-TEST: Validierung prüfen
+    it("should return 400 if a required field like 'date' is missing", async () => {
+        const res = await request(app)
+            .post("/events")
+            .send({
+                title: "Fehlender Test",
+                location: "Adresse",
+                date: ""
+            });
+
+        expect(res.status).toBe(400);
+        // Prüfen, ob eine spezifische Fehlermeldung der Validierung zurückkommt
+        expect(res.body.message).toMatch(/Invalid date|Validation failed/i); // Oder der genaue englische Text "Invalid date."
     });
 
     it("should get all events", async () => {
@@ -57,13 +71,59 @@ describe("Integration Tests: Event API", () => {
         expect(res.status).toBe(404);
     });
 
-    it("should update event", async () => {
-        const event = await EventModel.create({ title: "Old Title",date: new Date(),location: "Campus3" });
+    it("should update event successfully and verify changes in database", async () => {
+        // ARRANGE: Erstelle ein Event mit gültigen, sauberen Daten
+        const initialLocation = "Musterstraße 10, 12345 Berlin";
+        const initialDate = "2025-11-20";
+
+        const event = await EventModel.create({
+            title: "Old Title",
+            date: initialDate,
+            location: initialLocation // Muss die Validierungsregeln erfüllen!
+        });
+
+        // ACT: Sende nur den Titel zur Aktualisierung
+        const newTitle = "New Title (Updated)";
         const res = await request(app)
             .put(`/events/${event._id}`)
-            .send({ title: "New Title" });
+            .send({ title: newTitle });
+
+        // ASSERT 1: Prüfe die API-Antwort
         expect(res.status).toBe(200);
-        expect(res.body.title).toBe("New Title");
+        expect(res.body.title).toBe(newTitle);
+
+        // ASSERT 2: Prüfe die Datenbankpersistenz
+        const updatedEvent = await EventModel.findById(event._id);
+
+        // Stelle sicher, dass der Titel aktualisiert wurde
+        expect(updatedEvent!.title).toBe(newTitle);
+        // Stelle sicher, dass die nicht gesendeten Felder unverändert bleiben
+        expect(updatedEvent!.location).toBe(initialLocation);
+    });
+    it("should return 400 if updated data is invalid (e.g., location format error)", async () => {
+        // ARRANGE: Erstelle ein gültiges Event als Ausgangspunkt
+        const initialLocation = "Musterstraße 10, 12345 Berlin";
+        const event = await EventModel.create({
+            title: "Valid Title",
+            date: "2025-11-20",
+            location: initialLocation
+        });
+
+        // ACT: Versuche, die Location mit einem ungültigen Format zu aktualisieren
+        const invalidLocation = "Einfach nur Stadt";
+        const res = await request(app)
+            .put(`/events/${event._id}`)
+            .send({ location: invalidLocation });
+
+        // ASSERT 1: Prüfe den HTTP-Statuscode
+        expect(res.status).toBe(400);
+        // Stelle sicher, dass eine Validierungsfehlermeldung zurückgegeben wird
+        expect(res.body.message).toMatch(/format 'Street 12, 12345 City'/i);
+
+        // ASSERT 2: Prüfe die Datenbank (WICHTIG!)
+        // Verifiziere, dass die Aktualisierung NICHT durchgeführt wurde
+        const unchangedEvent = await EventModel.findById(event._id);
+        expect(unchangedEvent!.location).toBe(initialLocation); // Muss beim alten Wert bleiben
     });
 
     it("should delete event", async () => {

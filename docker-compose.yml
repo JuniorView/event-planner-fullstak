@@ -11,6 +11,7 @@ services:
       - /app/node_modules
     environment:
       - MONGO_URI=mongodb://mongo:27017/eventapp
+      - Event_weather_key=5b697184752368ee248ff05f72ecec78
     depends_on:
       - mongo
 

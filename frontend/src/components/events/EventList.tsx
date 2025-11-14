@@ -33,7 +33,7 @@ export default function EventList() {
             .catch(err => console.error(err));
     }, []);
 
-    if (loading) return <p className="loading-message">Lade Veranstaltungen…</p>;
+    if (loading) return <p className="loading-message">Loading Event</p>;
     if (error) return <p className="error-message">{error}</p>;
 
     // Events filtern (clientseitig)
@@ -51,7 +51,7 @@ export default function EventList() {
             <div className="event-header">
                 <h1>📅 Upcoming Events </h1>
                 <Link to="/events/new" className="btn-primary">
-                    + Neues Event
+                    + New Event
                 </Link>
             </div>
 
@@ -59,7 +59,7 @@ export default function EventList() {
             <div className="event-filters">
                 <input
                     className="event-filter-input"
-                    placeholder="Suche nach Titel"
+                    placeholder="Search by Title"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                 />
@@ -68,7 +68,7 @@ export default function EventList() {
                     value={filterTag}
                     onChange={(e) => setFilterTag(e.target.value)}
                 >
-                    <option value="">Alle Tags</option>
+                    <option value="">All Tags</option>
                     {allTags.map(t => (
                         <option key={t._id} value={t._id}>
                             {t.name}
@@ -96,13 +96,13 @@ export default function EventList() {
                         setToDate("");
                     }}
                 >
-                    Filter zurücksetzen
+                   Reset Filter
                 </button>
             </div>
 
             {/* Gefilterte Events anzeigen */}
             {filteredEvents.length === 0 ? (
-                <p className="no-events-message">Keine Events gefunden, die den Filtern entsprechen.</p>
+                <p className="no-events-message">No events found matching the filters.</p>
             ) : (
                 <ul className="event-list">
                     {filteredEvents.map(event => (
@@ -111,7 +111,7 @@ export default function EventList() {
                                 <strong>{event.title}</strong>
                             </Link>
                             <div className="event-details">
-                                <span className="event-location">📍 {event.location || "Ort unbekannt"}</span>
+                                <span className="event-location">📍 {event.location || "location unknown"}</span>
                                 <span className="event-date">🗓️ {new Date(event.date).toLocaleDateString("de-DE")}</span>
                             </div>
                             <div className="event-tags">

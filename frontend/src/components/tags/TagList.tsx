@@ -30,30 +30,30 @@ export default function TagList() {
     }, []);
 
     async function onDelete(id: string) {
-        if (!confirm("Diesen Tag wirklich löschen? Dadurch wird der Tag auch von allen Events entfernt.")) return;
+        if (!confirm("Are you sure you want to delete this tag? This will also remove the tag from all events.")) return;
 
         try {
             await api.delete(`/tags/${id}`);
             setTags(tags.filter(t => t._id !== id));
         } catch (e: any) {
-            alert(e?.response?.data?.message ?? "Fehler beim Löschen des Tags.");
+            alert(e?.response?.data?.message ?? "Error deleting Tag.");
         }
     }
 
-    if (loading) return <p className="loading-message">Lade Tags…</p>;
+    if (loading) return <p className="loading-message">Loading Tags…</p>;
     if (error) return <p className="error-message">{error}</p>;
 
     return (
         <div className="tag-list-container">
             <div className="list-header">
-                <h1>🏷️ Alle Event-Tags</h1>
+                <h1>🏷️ All Event-Tags</h1>
                 <Link to="/tags/new" className="btn-primary">
-                    + Neuer Tag
+                    + New Tag
                 </Link>
             </div>
 
             {tags.length === 0 ? (
-                <p className="no-events-message">Noch keine Tags erstellt.</p>
+                <p className="no-events-message">No Tag created yet.</p>
             ) : (
                 <ul className="tag-list">
                     {tags.map(tag => (
@@ -70,13 +70,13 @@ export default function TagList() {
 
                             <div className="tag-actions">
                                 <Link to={`/tags/edit/${tag._id}`} className="btn-link">
-                                    Bearbeiten
+                                    Edit
                                 </Link>
                                 <button onClick={() => onDelete(tag._id)} className="btn-delete">
-                                    Löschen
+                                    Delete
                                 </button>
                                 <Link to={`/tags/${tag._id}/events`} className="btn-link">
-                                    Events anzeigen
+                                     Show Events
                                 </Link>
                             </div>
                         </li>

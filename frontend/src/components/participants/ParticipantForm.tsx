@@ -11,38 +11,38 @@ type ParticipantFormValues = {
     email: string;
 };
 
-// Startwerte für neue Teilnehmer oder als Fallback
+// Initial values for new participants or as a fallback
 const defaultValues: ParticipantFormValues = { name: "", email: "" };
 
 export default function ParticipantForm() {
     const { id } = useParams<{ id?: string }>();
     const navigate = useNavigate();
 
-    // NEU: State, um geladene Daten oder Standardwerte zu speichern
+    // NEW: State to store loaded data or default values
     const [initialData, setInitialData] = useState<ParticipantFormValues | undefined>(id ? undefined : defaultValues);
 
-    // useForm initialisiert mit initialData
+    // useForm initialized with initialData
     const { register, handleSubmit, formState : {errors}} = useForm<ParticipantFormValues>({
         defaultValues: initialData
     });
 
-    // Event laden, wenn ID vorhanden (Bearbeitungsmodus)
+    //Load event if ID exists (edit mode)
     useEffect(() => {
         if (!id) return;
-        // Lade-Status auf 'undefined' setzen, bis API-Aufruf abgeschlossen ist
+        //Set loading status to 'undefined' until API call is complete
         setInitialData(undefined);
 
         api.get<Participant>(`/participants/${id}`).then(res => {
             setInitialData(res.data);
         }).catch(err => {
-            console.error("Fehler beim Laden des Participants:", err);
-            alert("Teilnehmerdaten konnten nicht geladen werden.");
+            console.error("Error loading participant:", err);
+            alert("Participant data could not be loaded.");
         });
     }, [id]);
 
     // Lade-Anzeige, solange die Daten im Bearbeitungsmodus noch nicht geladen sind
     if (id && initialData === undefined) {
-        return <p className="loading-message">Lade Teilnehmerdaten…</p>;
+        return <p className="loading-message">Loading participant data…</p>;
     }
 
     async function onSubmit(data: ParticipantFormValues) {
@@ -55,21 +55,25 @@ export default function ParticipantForm() {
             // Navigieren und State setzen, um die Liste zum Neuladen zu zwingen
             navigate("/participants", { state: { reload: Date.now() } });
         } catch (err: any) {
-            alert(err?.response?.data?.message ?? "Fehler beim Speichern");
+            alert(err?.response?.data?.message ?? "\"Error while saving");
         }
     }
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="participant-form">
-            <h2>{id ? "✏️ Teilnehmer*in bearbeiten" : "✨ Neue*n Teilnehmer*in erstellen"}</h2>
+            <h2>{id ? "✏️ Edit Participant" : "✨ Create New Participant"}</h2>
 
             <div className="form-group">
                 <label htmlFor="name">Name*</label>
                 <input
                     id="name"
                     type="text"
-                    {...register("name", { required: true })}
-                    placeholder="Vor- und Nachname"
+                    {...register("name", { required: "Name is required",
+                        pattern: {
+                            value: /^[A-ZÄÖÜa-zäöüß]+ [A-ZÄÖÜa-zäöüß]+$/,
+                            message: "Please enter first and last name separated by a space",
+                        },})}
+                    placeholder="First and Last Name (Max Musterman)"
                 />
                 {errors.name && (
                     <span style={{ color: "red", fontSize: "0.9rem" }}>{errors.name.message}</span>
@@ -81,8 +85,8 @@ export default function ParticipantForm() {
                 <input
                     id="email"
                     type="email"
-                    {...register("email", { required: true })}
-                    placeholder="name@beispiel.de"
+                    {...register("email", { required: "Email is required" })}
+                    placeholder="name@example.de"
                 />
                 {errors.email && (
                     <span style={{ color: "red", fontSize: "0.9rem" }}>{errors.email.message}</span>
@@ -91,10 +95,10 @@ export default function ParticipantForm() {
 
             <div className="form-actions">
                 <button type="submit" className="btn-primary">
-                    {id ? "Aktualisieren" : "Erstellen"}
+                    {id ? "Update" : "Create"}
                 </button>
                 <button type="button" onClick={() => navigate("/participants")} className="btn-secondary">
-                    Abbrechen
+                    Cancel
                 </button>
             </div>
         </form>

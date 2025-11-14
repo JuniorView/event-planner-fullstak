@@ -39,7 +39,7 @@ export default function TagDetail() {
                 );
                 setEvents(filtered);
             } catch (e: any) {
-                setError(e?.message ?? "Fehler beim Laden");
+                setError(e?.message ?? "Error while loading data");
             } finally {
                 setLoading(false);
             }
@@ -49,7 +49,7 @@ export default function TagDetail() {
     }, [id]);
 
     if (loading) return <p className="loading-message">Lade Daten…</p>;
-    if (error || !tag) return <p className="error-message">{error || "Tag nicht gefunden"}</p>;
+    if (error || !tag) return <p className="error-message">{error || "Tag not found"}</p>;
 
     // Berechne die Kontrastfarbe für den Tag-Namen
     const textColor = getContrastColor(tag.color || '#cccccc');
@@ -69,13 +69,13 @@ export default function TagDetail() {
                 </h2>
                 <div className="detail-actions">
                     <Link to={`/tags/edit/${tag._id}`} className="btn-primary">
-                        ✏️ Bearbeiten
+                        ✏️ Edit
                     </Link>
                 </div>
             </div>
 
             <div className="detail-section">
-                <h3>Events mit diesem Tag</h3>
+                <h3>Events with this Tag</h3>
                 <ul className="event-list-detail">
                     {events.length > 0 ? (
                         events.map((ev) => (
@@ -89,13 +89,13 @@ export default function TagDetail() {
                             </li>
                         ))
                     ) : (
-                        <li className="list-empty">Keine Events mit diesem Tag gefunden.</li>
+                        <li className="list-empty">No events found with this tag.</li>
                     )}
                 </ul>
             </div>
 
             <Link to="/tags" className="back-link">
-                ← Zurück zur Tag‑Liste
+                ← Back to Tag-list
             </Link>
         </div>
     );

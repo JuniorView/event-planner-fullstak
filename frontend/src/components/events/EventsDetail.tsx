@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../services/api";
 import type { EventItem, Participant, Tag } from "../../types";
 import "./EventsDetail.css"
+import { getWeather} from "../../services/api";
 
 export default function EventDetail() {
     const { id } = useParams<{ id: string }>();
@@ -17,6 +18,9 @@ export default function EventDetail() {
     const [selectedParticipant, setSelectedParticipant] = useState("");
     const [selectedTag, setSelectedTag] = useState("");
 
+    const [weather , setWeather] = useState<{description: string; temp: number; dateTime: string } | null>(null);
+    const [loadingWeather, setLoadingWeather] = useState(false);
+    const [errorWeather, setErrorWeather] = useState<string |null>(null);
     // Hilfsfunktion zum Neuladen des Events
     const refetchEvent = async () => {
         if (!id) return;
@@ -41,7 +45,7 @@ export default function EventDetail() {
                 setAllParticipants(pRes.data);
                 setAllTags(tRes.data);
             } catch (e: any) {
-                setError(e?.message || "Fehler beim Laden");
+                setError(e?.message || "Error while Loading data");
             } finally {
                 setLoading(false);
             }
@@ -49,6 +53,34 @@ export default function EventDetail() {
 
         fetchEventAndDropdownData();
     }, [id]);
+
+    // 2. ABHÄNGIGER HOOK: Lädt Wetterdaten (wird nur ausgeführt, wenn 'event' aktualisiert wird)
+    useEffect(() => {
+        // Führe nur aus, wenn das Event geladen wurde UND die benötigten Felder existieren
+        if (event && event.location && event.date) {
+
+            // **WICHTIGER TYP-HINWEIS:** Die Funktion validateDate aus checkInput.ts gibt ein Date-Objekt zurück.
+            // Wenn Ihr Event-State ein Date-Objekt speichert, aber getWeather einen String erwartet,
+            // müssen Sie das Format hier auf der Clientseite konvertieren (z.B. zu ISO-String).
+            const dateString = event.date.split('T')[0]; // Nimmt an, event.date ist ein ISO-String (z.B. 2025-11-20T...)
+
+            setLoadingWeather(true);
+
+            // Aufruf des externen Service mit den Daten des geladenen Events
+            getWeather(event.location, dateString)
+                .then(data => {
+                    setWeather(data);
+                    setErrorWeather(null);
+                })
+                .catch(err => {
+                    setErrorWeather(err?.response?.data?.error || 'Wetter konnte nicht geladen werden.');
+                    setWeather(null);
+                })
+                .finally(() => setLoadingWeather(false));
+        }
+
+        // Abhängigkeit: Wird ausgeführt, sobald der 'event' State im ersten Hook gesetzt wurde
+    }, [event]);
 
     // Teilnehmer zuordnen
     async function addParticipant() {
@@ -58,7 +90,7 @@ export default function EventDetail() {
             await refetchEvent(); // Event-Daten aktualisieren
             setSelectedParticipant("");
         } catch (e: any) {
-            alert(e?.response?.data?.message ?? "Fehler beim Hinzufügen des Teilnehmers");
+            alert(e?.response?.data?.message ?? "Error adding participant");
         }
     }
 
@@ -69,7 +101,7 @@ export default function EventDetail() {
             await api.patch(`/events/${id}/removeParticipant/${partId}`);
             await refetchEvent();
         } catch (e: any) {
-            alert(e?.response?.data?.message ?? "Fehler beim Entfernen des Teilnehmers");
+            alert(e?.response?.data?.message ?? "Error deleting participant");
         }
     }
 
@@ -82,7 +114,7 @@ export default function EventDetail() {
             await refetchEvent();
             setSelectedTag("");
         } catch (e: any) {
-            alert(e?.response?.data?.message ?? "Fehler beim Hinzufügen des Tags");
+            alert(e?.response?.data?.message ?? "Error adding tag");
         }
     }
 
@@ -94,12 +126,31 @@ export default function EventDetail() {
             await api.patch(`/events/${tagId}/removeTag/${id}`);
             await refetchEvent();
         } catch (e: any) {
-            alert(e?.response?.data?.message ?? "Fehler beim Entfernen des Tags");
+            alert(e?.response?.data?.message ?? "Error deleting tag");
         }
     }
 
-    if (loading) return <p className="loading-message">Lade Event...</p>;
-    if (error || !event) return <p className="error-message">{error || "Event nicht gefunden"}</p>;
+    //Delete Event
+    async function deleteEvent(eventId: string) {
+        // Sicherheitsabfrage: Das Event ist eventuell mit Teilnehmern verknüpft
+        if (!confirm("Are you sure you want to delete this event? This action cannot be undone.")) {
+            return;
+        }
+
+        try {
+            await api.delete(`/events/${eventId}`);
+
+            // Nach erfolgreichem Löschen zur Event-Liste navigieren
+            // Wir verwenden state: { reload: ... } um die Liste zum Neuladen zu zwingen
+            navigate("/events", { state: { reload: Date.now() } });
+        } catch (e: any) {
+            // Fehlermeldung anzeigen
+            alert(e?.response?.data?.message ?? "Error deleting event.");
+        }
+    }
+
+    if (loading) return <p className="loading-message">Loading Event...</p>;
+    if (error || !event) return <p className="error-message">{error || "Event not found"}</p>;
 
     // Filtern der Dropdowns, um bereits hinzugefügte Elemente auszuschließen
     const availableParticipants = allParticipants.filter(
@@ -118,13 +169,19 @@ export default function EventDetail() {
                         onClick={() => navigate(`/events/edit/${event._id}`)}
                         className="btn-primary"
                     >
-                        ✏️ Bearbeiten
+                        ✏️ Edit
+                    </button>
+                    <button
+                        onClick={() => deleteEvent(event._id)}
+                        className="btn-delete" // Angenommene CSS-Klasse für Lösch-Buttons
+                    >
+                        🗑️ Delete
                     </button>
                     <button
                         onClick={() => navigate("/events")}
                         className="btn-secondary"
                     >
-                        Zurück zur Liste
+                        Back to List
                     </button>
                 </div>
             </div>
@@ -132,14 +189,26 @@ export default function EventDetail() {
             <div className="detail-content">
                 <div className="detail-info">
                     <p className="detail-item">
-                        <strong>📍 Ort:</strong> {event.location || "Ort unbekannt"}
+                        <strong>📍 Location:</strong> {event.location || "Location unknown"}
                     </p>
                     <p className="detail-item">
-                        <strong>🗓️ Datum:</strong> {new Date(event.date).toLocaleString("de-DE")}
+                        <strong>🗓️ Date:</strong> {new Date(event.date).toLocaleString("de-DE")}
                     </p>
                     <p className="detail-description">
-                        <strong>📜 Beschreibung:</strong> {event.description || "Keine Beschreibung vorhanden."}
+                        <strong>📜 Description:</strong> {event.description || "No description available yet."}
                     </p>
+                    {/* NEU: HIER IST DIE BESTE STELLE FÜR DEN WETTER-BLOCK */}
+                    <div>
+                        {loadingWeather && <p>Lade Wetter …</p>}
+                        {errorWeather && <p className="error-message">{errorWeather}</p>}
+                        {weather && (
+                            <div className="weather-box">
+                                <h4>Wetter am {new Date(event.date).toLocaleDateString('de-DE')}</h4>
+                                <p>{weather.description}, {weather.temp.toFixed(1)} °C</p>
+                            </div>
+                        )}
+                    </div>
+                    {/* ENDE DES WETTER-BLOCKS */}
                 </div>
                 {event.image && (
                     <div className="detail-image-wrapper">
@@ -149,7 +218,7 @@ export default function EventDetail() {
             </div>
 
             <div className="detail-section">
-                <h3>👥 Teilnehmer*innen</h3>
+                <h3>👥 Participants</h3>
                 <ul className="participant-list">
                     {event.participants.length > 0 ? (
                         event.participants.map((p) => (
@@ -159,12 +228,12 @@ export default function EventDetail() {
                                     onClick={() => removeParticipant(p._id)}
                                     className="btn-remove"
                                 >
-                                    Entfernen
+                                    Remove
                                 </button>
                             </li>
                         ))
                     ) : (
-                        <li className="list-empty">Bisher keine Teilnehmer*innen angemeldet.</li>
+                        <li className="list-empty">No participants registered yet.</li>
                     )}
                 </ul>
                 {/* Dropdown hinzufügen */}
@@ -174,7 +243,7 @@ export default function EventDetail() {
                         onChange={(e) => setSelectedParticipant(e.target.value)}
                         className="select-input"
                     >
-                        <option value="">Teilnehmer wählen</option>
+                        <option value="">choose participant</option>
                         {availableParticipants.map((p) => (
                             <option key={p._id} value={p._id}>
                                 {p.name}
@@ -182,7 +251,7 @@ export default function EventDetail() {
                         ))}
                     </select>
                     <button onClick={addParticipant} className="btn-add" disabled={!selectedParticipant}>
-                        Hinzufügen
+                        Add
                     </button>
                 </div>
             </div>
@@ -204,7 +273,7 @@ export default function EventDetail() {
                             </li>
                         ))
                     ) : (
-                        <li className="list-empty">Keine Tags zugeordnet.</li>
+                        <li className="list-empty">No tags assigned</li>
                     )}
                 </ul>
                 <div className="add-form">
@@ -213,7 +282,7 @@ export default function EventDetail() {
                         onChange={(e) => setSelectedTag(e.target.value)}
                         className="select-input"
                     >
-                        <option value="">Tag wählen</option>
+                        <option value="">Choose Tag</option>
                         {availableTags.map((t) => (
                             <option key={t._id} value={t._id}>
                                 {t.name}
@@ -221,7 +290,7 @@ export default function EventDetail() {
                         ))}
                     </select>
                     <button onClick={addTag} className="btn-add" disabled={!selectedTag}>
-                        Hinzufügen
+                        Add
                     </button>
                 </div>
             </div>

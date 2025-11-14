@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { ParticipantModel } from "../models/participant.model";
 import EventModel  from "../models/event.model";
+import {validateParticipantName,validateEmail} from "../middleware/checkInputs";
 
 // 🟢 Alle Teilnehmer anzeigen
 export async function getAllParticipants(req: Request, res: Response) {
@@ -25,30 +26,67 @@ export async function getParticipantById(req: Request, res: Response) {
 }
 
 // 🟢 Teilnehmer erstellen
+// POST /participants creates a new participant
 export async function createParticipant(req: Request, res: Response) {
     try {
-        const newParticipant = await ParticipantModel.create(req.body);
+        // 1. Validate and sanitize incoming data
+        const validatedData = {
+            name: validateParticipantName(req.body.name),
+            email: validateEmail(req.body.email),
+        };
+
+        // 2. Create the participant using the validated and sanitized data
+        const newParticipant = await ParticipantModel.create(validatedData);
+
         res.status(201).json(newParticipant);
-    } catch (err) {
-        res.status(400).json({ message: "Fehler beim Erstellen", err });
+    } catch (error: any) {
+        // Catch validation errors (400 Bad Request)
+        if (error.message.includes('required field') || error.message.includes('not exceed') || error.message.includes('Invalid')) {
+            return res.status(400).json({ message: error.message });
+        }
+        // Catch server or database errors (500 Internal Server Error)
+        res.status(500).json({ message: "Error creating participant", error });
     }
 }
 
-// 🟢 Teilnehmer aktualisieren
+// PUT /participants/:id updates an existing participant
 export async function updateParticipant(req: Request, res: Response) {
     try {
-        const {id} = req.params;
-        const {name , email} = req.body;
+        const { id } = req.params;
+
+        // 1. Validate and sanitize incoming data for partial update
+        const validatedUpdate: Record<string, any> = {};
+
+        if (req.body.name !== undefined) {
+            validatedUpdate.name = validateParticipantName(req.body.name);
+        }
+        if (req.body.email !== undefined) {
+            validatedUpdate.email = validateEmail(req.body.email);
+        }
+
+        // Ensure at least one field is being updated
+        if (Object.keys(validatedUpdate).length === 0) {
+            return res.status(400).json({ message: "No fields provided for update." });
+        }
+
+        // 2. Update the participant with the validated and sanitized data
         const updated = await ParticipantModel.findByIdAndUpdate(
             id,
-            {name , email},
+            validatedUpdate, // Use the validated data here
             { new: true }
         );
+
         if (!updated)
-            return res.status(404).json({ message: "Teilnehmer nicht gefunden" });
+            return res.status(404).json({ message: "Participant not found" });
+
         res.status(200).json(updated);
-    } catch (err) {
-        res.status(400).json({ message: "Fehler beim Aktualisieren", err });
+    } catch (error: any) {
+        // Catch validation errors (400 Bad Request)
+        if (error.message.includes('required field') || error.message.includes('not exceed') || error.message.includes('Invalid')) {
+            return res.status(400).json({ message: error.message });
+        }
+        // Catch server or database errors (500 Internal Server Error)
+        res.status(500).json({ message: "Error updating participant", error });
     }
 }
 

@@ -25,7 +25,7 @@ export default function ParticipantDetail () {
                 setEvents(eRes.data);
 
             } catch (e:any) {
-                setError(e?.message ?? "Fehler beim Laden");
+                setError(e?.message ?? "Error while loading participants");
             } finally {
                 setLoading(false);
             }
@@ -33,8 +33,8 @@ export default function ParticipantDetail () {
         fetchData();
     }, [id]);
 
-    if (loading) return <p className="loading-message">Lade Teilnehmerdaten...</p>;
-    if (error || !participant) return <p className="error-message">{error || "Teilnehmer nicht gefunden"}</p>;
+    if (loading) return <p className="loading-message">Loading participant data...</p>;
+    if (error || !participant) return <p className="error-message">{error || "Participant not found"}</p>;
 
     return (
         <div className="participant-detail-container">
@@ -42,7 +42,7 @@ export default function ParticipantDetail () {
                 <h2 className="detail-title">👤 {participant.name}</h2>
                 <div className="detail-actions">
                     <Link to={`/participants/edit/${participant._id}`} className="btn-primary">
-                        ✏️ Bearbeiten
+                        ✏️ Edit
                     </Link>
                 </div>
             </div>
@@ -54,7 +54,7 @@ export default function ParticipantDetail () {
             </div>
 
             <div className="detail-section">
-                <h3>🗓️ Events von {participant.name}</h3>
+                <h3>🗓️ Events of {participant.name}</h3>
                 <ul className="event-list-detail">
                     {events.length > 0 ? (
                         events.map((ev) => {
@@ -70,20 +70,20 @@ export default function ParticipantDetail () {
                                     <span className="event-date-status">
                                         {eventDate.toLocaleDateString("de-DE")}
                                         <span className={statusClass}>
-                                            {isPast ? "Vergangen" : "Kommend"}
+                                            {isPast ? "Past" : "Upcoming"}
                                         </span>
                                     </span>
                                 </li>
                             );
                         })
                     ) : (
-                        <li className="list-empty">Keine Events gefunden.</li>
+                        <li className="list-empty">No Events found.</li>
                     )}
                 </ul>
             </div>
 
             <Link to="/participants" className="back-link">
-                ← Zurück zur Liste
+                ← Back to List
             </Link>
         </div>
     );

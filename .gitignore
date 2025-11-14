@@ -2,5 +2,8 @@ node_modules
 dist
 .env
 .vscode
+coverage/
+backend/coverage/
+frontend/coverage/
 frontend/node_modules
 backend/node_modules
