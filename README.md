@@ -92,6 +92,12 @@ npm run test
 
 * Event_weather_key=your_key_here
 
+### create event example data
+
+📍 **Location : Gellgasse 10, 64347 Griesheim**  
+📅 **Date : 20. November 2025 — 18:30**
+
+**Image-URL: https://tse2.mm.bing.net/th/id/OIP.L8ka7ypvDTCqsq1PQxPVSQHaDt?rs=1&pid=ImgDetMain&o=7&rm=3**
 ## License
 
 MIT © Contributors
