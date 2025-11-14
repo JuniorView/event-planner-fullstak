@@ -45,10 +45,20 @@ export function validateLocation(input: string): string {
 // Validates optional image
 export function validateImage(input?: string): string {
     if (!input) return "";
-    if (!/^https?:\/\/.+\.(jpg|jpeg|png|gif)$/i.test(input.trim())) {
-        throw new Error("Image must be a valid image URL (jpg/png/gif).");
+
+    const trimmed = input.trim();
+
+    // HTTP/HTTPS-URL – Dateiendung optional (für Bing, Google, CDN-Links)
+    const urlPattern = /^https?:\/\/[^\s]+(\.(jpg|jpeg|png|gif))?(\?.*)?$/i;
+
+    // Lokale Pfade (Windows oder Unix) – hier bleibt Endung Pflicht
+    const localPattern = /^([a-zA-Z]:\\|\.\/|\/).+\.(jpg|jpeg|png|gif)$/i;
+
+    if (!urlPattern.test(trimmed) && !localPattern.test(trimmed)) {
+        throw new Error("Image must be a valid image path or URL.");
     }
-    return escapeHtml(input.trim());
+
+    return escapeHtml(trimmed);
 }
 
 // Validates tag name
